@@ -52,39 +52,39 @@ export function ContactPageContent() {
               ({ label, value, description, href, icon, external }) => (
                 <div key={label} className="h-full rounded-2xl">
                   <GlassCard className="h-full w-full">
-                    <a
-                      href={href}
-                      target={external ? '_blank' : undefined}
-                      rel={external ? 'noopener noreferrer' : undefined}
-                      className="group focus-visible:ring-brand-lavender h-full rounded-2xl outline-none focus-visible:ring-2"
-                    >
-                      <div className="flex items-center gap-3 p-5">
-                        <div className="text-accent-light flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                          {icon}
+                    <div className="flex items-center gap-2 p-4 sm:p-5">
+                      <a
+                        href={href}
+                        target={external ? '_blank' : undefined}
+                        rel={external ? 'noopener noreferrer' : undefined}
+                        className="group focus-visible:ring-brand-lavender min-w-0 flex-1 rounded-2xl outline-none focus-visible:ring-2"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="text-accent-light flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                            {icon}
+                          </div>
+                          <div className="flex min-w-0 flex-1 flex-col">
+                            <span className="text-ink-muted text-xs font-bold">
+                              {label}
+                            </span>
+                            <span className="group-hover:text-accent-light truncate text-sm font-bold transition-colors">
+                              {value}
+                            </span>
+                            <span className="text-ink-muted mt-1 text-xs">
+                              {description}
+                            </span>
+                          </div>
+                          {external && (
+                            <ArrowUpRight
+                              className="text-ink-faint group-hover:text-ink-muted shrink-0 transition-colors"
+                              size={17}
+                              aria-hidden
+                            />
+                          )}
                         </div>
-                        <div className="flex min-w-0 flex-1 flex-col">
-                          <span className="text-ink-muted text-xs font-bold">
-                            {label}
-                          </span>
-                          <span className="group-hover:text-accent-light truncate text-sm font-bold transition-colors">
-                            {value}
-                          </span>
-                          <span className="text-ink-muted mt-1 text-xs">
-                            {description}
-                          </span>
-                        </div>
-                        <ArrowUpRight
-                          className="text-ink-faint group-hover:text-ink-muted shrink-0 transition-colors"
-                          size={17}
-                          aria-hidden
-                        />
-                      </div>
-                    </a>
-                    {!external && (
-                      <div className="px-5 pb-4">
-                        <EmailCopyButton email={value} />
-                      </div>
-                    )}
+                      </a>
+                      {!external && <EmailCopyButton email={value} />}
+                    </div>
                   </GlassCard>
                 </div>
               ),
