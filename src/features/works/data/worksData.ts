@@ -42,7 +42,8 @@ export const works: readonly Work[] = [
     description:
       '가로 스크롤과 인터랙티브 요소를 활용한 부산대학교 디자인앤테크놀로지 졸업전시회 아카이브 웹사이트',
     role: '기획·디자인·퍼블리싱',
-    liveUrl: 'https://nijoow.github.io/PNUDT12/pages/about.html',
+    liveUrl:
+      'https://dt.pusan.ac.kr/pages/DT_page/DT_012_page/data/pages/about.html',
     status: 'published',
   },
   {
@@ -291,8 +292,7 @@ export const works: readonly Work[] = [
     disclosure: 'limited',
     tags: ['Web', 'Frontend'],
     aiAssisted: true,
-    description:
-      '기존 디지털 자산 관리 솔루션의 신규 환경 이관과 업무 규칙 변경에 따른 기능 개발·구조 개선',
+    description: '공간과 설비를 실물·가상 자산으로 구분해 관리하는 시스템',
     role: '프론트엔드 개발',
     organization: '(주)템페스트',
     period: '2026.05 ~ 현재',
