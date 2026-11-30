@@ -48,14 +48,7 @@ export default function Page() {
             </CustomList>
           </>
         }
-        media={
-          <>
-            <WorkImage
-              url="https://nijoow.github.io/PNUDT12/pages/about.html"
-              imgSrc="pnudt12.webp"
-            />
-          </>
-        }
+        media={<WorkImage imgSrc="pnudt12.webp" />}
         links={
           <>
             <WorkLinks pageName={PAGE_NAME} />
