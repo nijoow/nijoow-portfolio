@@ -32,6 +32,7 @@ export function ContactCta() {
               프로젝트나 협업에 관해 연락 주세요.
             </h2>
             <Link
+              prefetch={false}
               href="/contact"
               className="bg-brand-lavender text-surface-ink hover:bg-brand-lavender/90 focus-visible:ring-brand-lavender focus-visible:ring-offset-surface-ink group mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl px-6 py-3 text-sm font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-4 sm:w-auto"
             >

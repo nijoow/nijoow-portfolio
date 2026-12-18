@@ -91,6 +91,7 @@ export function TechStackFocus() {
               ))}
             </ul>
             <Link
+              prefetch={false}
               href="/resume"
               className="focus-visible:ring-brand-lavender text-brand-lavender inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold transition-colors outline-none hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:ring-2 sm:self-center sm:text-sm"
             >

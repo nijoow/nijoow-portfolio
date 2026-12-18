@@ -1,6 +1,6 @@
 export interface ParticleGeometryRequest {
   positions: Float32Array;
-  indices: Uint32Array | null;
+  indices: Uint16Array;
   count: number;
 }
 

@@ -11,7 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { m } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, CheckCircle2, LoaderCircle, Send } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import type { FieldError } from 'react-hook-form';
 
@@ -26,7 +26,7 @@ const BUTTON_TAP = { scale: 0.98 };
 
 function fieldClass(hasError: boolean) {
   return cn(
-    'w-full rounded-xl border bg-black/20 p-3.5 text-base text-white transition-colors outline-none placeholder:text-ink-muted focus:ring-2',
+    'w-full scroll-mt-32 scroll-mb-20 rounded-xl border bg-black/20 p-3.5 text-base text-white transition-colors outline-none placeholder:text-ink-muted focus:ring-2',
     hasError
       ? 'border-status-danger/70 focus:border-status-danger focus:ring-status-danger/30'
       : 'focus:border-brand-lavender/45 focus:ring-brand-lavender/20 border-white/10',
@@ -115,13 +115,18 @@ function SubmissionBanner({ state }: { state: SubmissionState }) {
   );
 }
 
+const subscribe = () => () => undefined;
+const clientReady = () => true;
+const serverReady = () => false;
+
 function SubmitButton({ isSubmitting }: { isSubmitting: boolean }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   return (
     <m.button
       whileHover={isSubmitting ? undefined : BUTTON_HOVER}
       whileTap={isSubmitting ? undefined : BUTTON_TAP}
       type="submit"
-      disabled={isSubmitting}
+      disabled={!ready || isSubmitting}
       className={cn(
         'focus-visible:ring-brand-lavender flex w-full items-center justify-center gap-2 rounded-xl border py-3.5 font-bold text-white backdrop-blur-xl transition-colors focus-visible:ring-2 focus-visible:outline-none',
         isSubmitting
@@ -177,6 +182,8 @@ export function ContactForm() {
 
   return (
     <form
+      method="post"
+      action="/api/contact"
       onSubmit={handleSubmit(handleContactSubmit)}
       className="flex flex-col gap-4"
       noValidate
@@ -294,6 +301,9 @@ export function ContactForm() {
         <SubmissionBanner state={submissionState} />
       </div>
 
+      <noscript>
+        문의 폼을 사용하려면 자바스크립트를 켜거나 위의 이메일로 연락해 주세요.
+      </noscript>
       <SubmitButton isSubmitting={isSubmitting} />
     </form>
   );

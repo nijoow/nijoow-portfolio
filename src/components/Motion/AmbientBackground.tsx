@@ -13,7 +13,7 @@ import {
   REDUCED_MOTION_MEDIA_QUERY,
   useMediaQuery,
 } from '@/hooks/useMediaQuery';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useAppearance } from '@/context/AppearanceProvider';
 
 interface StarParticle {
@@ -56,10 +56,23 @@ const STAR_PARTICLES: StarParticle[] = Array.from(
 
 const STATIC_TRANSITION = { duration: 0 } as const;
 
+function subscribeVisibility(update: () => void) {
+  document.addEventListener('visibilitychange', update);
+  return () => document.removeEventListener('visibilitychange', update);
+}
+const pageHidden = () => document.hidden;
+const serverHidden = () => true;
+
 export function AmbientBackground() {
   const reduced = useMediaQuery(REDUCED_MOTION_MEDIA_QUERY);
   const appearance = useAppearance();
-  const shouldReduceMotion = reduced || !appearance.motion;
+  const compact = useMediaQuery('(max-width: 639px), (pointer: coarse)');
+  const hidden = useSyncExternalStore(
+    subscribeVisibility,
+    pageHidden,
+    serverHidden,
+  );
+  const shouldReduceMotion = reduced || !appearance.motion || compact || hidden;
   const pointerX = useMotionValue(0);
   const smoothPointerX = useSpring(pointerX, { stiffness: 45, damping: 24 });
   const blobX1 = useTransform(smoothPointerX, (value) => value * -0.75);

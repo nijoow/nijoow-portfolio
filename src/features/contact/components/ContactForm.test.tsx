@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { submitContact } from '@/features/contact/api/submitContact';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -13,6 +14,17 @@ const submitContactMock = vi.mocked(submitContact);
 beforeEach(() => submitContactMock.mockReset());
 
 describe('ContactForm', () => {
+  it('서버 HTML에서 문의 내용을 URL에 붙이지 않고 전송 준비 전에는 제출을 막는다', () => {
+    const doc = new DOMParser().parseFromString(
+      renderToStaticMarkup(<ContactForm />),
+      'text/html',
+    );
+    expect(doc.querySelector('form')?.method).toBe('post');
+    expect(
+      doc.querySelector('button[type=submit]')?.hasAttribute('disabled'),
+    ).toBe(true);
+  });
+
   it('빈 폼을 제출하면 각 필드의 오류를 연결해 보여준다', async () => {
     const user = userEvent.setup();
     render(<ContactForm />);

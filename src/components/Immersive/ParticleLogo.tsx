@@ -1,15 +1,11 @@
 'use client';
 
 import { COLOR_TOKENS } from '@/lib/designTokens';
-import { useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import type { RootState } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import type {
-  ParticleGeometryRequest,
-  ParticleGeometryResult,
-} from './particleGeometry.types';
+import type { ParticleGeometryResult } from './particleGeometry.types';
 
 const ENTRANCE_SEC = 3;
 const BURST_SEC = 2.4;
@@ -42,7 +38,8 @@ interface ParticleLogoProps {
   burstSignal?: number;
   entranceSignal?: number;
   animateEntrance?: boolean;
-  onReady?: () => void;
+  onReady: () => void;
+  onFailure: () => void;
 }
 
 function entranceEnvelope(t: number): number {
@@ -224,13 +221,11 @@ export function ParticleLogo({
   entranceSignal = 0,
   animateEntrance = true,
   onReady,
+  onFailure,
 }: ParticleLogoProps) {
-  const { nodes } = useGLTF('/3D/nijoowPurple.glb');
-  const logoMesh = nodes.Curve003;
-  if (!(logoMesh instanceof THREE.Mesh)) {
-    throw new Error('nijoow 로고 메시를 찾을 수 없습니다.');
-  }
-
+  const scale = useThree(({ size }) =>
+    Math.min(1, (1.22 * size.width) / size.height),
+  );
   const group = useRef<THREE.Group>(null);
   const bodyMaterialRef = useRef<THREE.ShaderMaterial>(null);
   const glintMaterialRef = useRef<THREE.ShaderMaterial>(null);
@@ -249,30 +244,15 @@ export function ParticleLogo({
       new URL('./particleGeometry.worker.ts', import.meta.url),
       { type: 'module' },
     );
-    const sourcePositions = new Float32Array(
-      logoMesh.geometry.getAttribute('position').array,
-    );
-    const sourceIndices = logoMesh.geometry.index
-      ? new Uint32Array(logoMesh.geometry.index.array)
-      : null;
-    const request: ParticleGeometryRequest = {
-      positions: sourcePositions,
-      indices: sourceIndices,
-      count,
+    worker.onmessage = (event: MessageEvent<ParticleGeometryResult | null>) => {
+      if (event.data) setGeometryData(event.data);
+      else onFailure();
+      worker.terminate();
     };
-    const transfer: Transferable[] = [sourcePositions.buffer];
-    if (sourceIndices) transfer.push(sourceIndices.buffer);
-
-    worker.onmessage = (event: MessageEvent<ParticleGeometryResult>) => {
-      setGeometryData(event.data);
-    };
-    worker.onerror = (event) => {
-      console.error('Particle geometry worker failed', event.error);
-    };
-    worker.postMessage(request, transfer);
-
+    worker.onerror = onFailure;
+    worker.postMessage(count);
     return () => worker.terminate();
-  }, [count, logoMesh.geometry]);
+  }, [count, onFailure]);
 
   const geometries = useMemo(() => {
     if (!geometryData) return null;
@@ -310,12 +290,12 @@ export function ParticleLogo({
 
   useEffect(() => {
     if (!geometries) return;
-    onReady?.();
+
     return () => {
       geometries.full.dispose();
       geometries.glint.dispose();
     };
-  }, [geometries, onReady]);
+  }, [geometries]);
 
   useEffect(() => {
     if (!geometries) return;
@@ -346,7 +326,12 @@ export function ParticleLogo({
   );
 
   useFrame((state) => {
+    if (!geometries) return;
     const absoluteTime = state.clock.elapsedTime;
+    if (startedAtRef.current === null) {
+      startedAtRef.current = absoluteTime;
+      onReady();
+    }
 
     if (entranceSignal !== lastEntranceSignalRef.current) {
       lastEntranceSignalRef.current = entranceSignal;
@@ -354,14 +339,13 @@ export function ParticleLogo({
       burstRef.current = -Infinity;
       autoRef.current = 0;
     }
-    startedAtRef.current ??= absoluteTime;
     const t = absoluteTime - startedAtRef.current;
 
-    if (clickBurst && t - autoRef.current >= AUTO_BURST_SEC) {
-      autoRef.current = t;
-      burstRef.current = t;
-    }
-    if (clickBurst && burstSignal !== lastBurstSignalRef.current) {
+    const autoBurst = t - autoRef.current >= AUTO_BURST_SEC;
+    if (
+      clickBurst &&
+      (autoBurst || burstSignal !== lastBurstSignalRef.current)
+    ) {
       lastBurstSignalRef.current = burstSignal;
       autoRef.current = t;
       burstRef.current = t;
@@ -406,7 +390,7 @@ export function ParticleLogo({
   if (!geometries) return null;
 
   return (
-    <group ref={group} dispose={null}>
+    <group ref={group} scale={scale} dispose={null}>
       <points geometry={geometries.full}>
         <shaderMaterial
           ref={bodyMaterialRef}

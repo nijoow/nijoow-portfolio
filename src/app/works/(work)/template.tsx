@@ -37,6 +37,7 @@ const AdjacentWorkCards = ({ slug }: { slug: string }) => {
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {prevWork ? (
         <Link
+          prefetch={false}
           href={`/works/${prevWork.pageName}#work-overview`}
           className="focus-visible:ring-brand-lavender group flex min-h-28 flex-col justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors outline-none hover:border-white/25 hover:bg-white/[0.06] focus-visible:ring-2"
         >
@@ -76,6 +77,7 @@ const AdjacentWorkCards = ({ slug }: { slug: string }) => {
 
       {nextWork ? (
         <Link
+          prefetch={false}
           href={`/works/${nextWork.pageName}#work-overview`}
           className="focus-visible:ring-brand-lavender group flex min-h-28 flex-col justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left transition-colors outline-none hover:border-white/25 hover:bg-white/[0.06] focus-visible:ring-2 sm:items-end sm:text-right"
         >
@@ -131,6 +133,7 @@ export default function Template({ children }: { children: ReactNode }) {
       <div id="work-overview" tabIndex={-1} className="outline-none">
         {returnHref ? (
           <Link
+            prefetch={false}
             href={returnHref}
             scroll={false}
             className="text-brand-lavender focus-visible:ring-brand-lavender mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold focus-visible:ring-2"
@@ -151,6 +154,7 @@ export default function Template({ children }: { children: ReactNode }) {
       >
         <AdjacentWorkCards slug={slug} />
         <Link
+          prefetch={false}
           href={returnHref ?? '/works'}
           scroll={returnHref ? false : undefined}
           className="focus-visible:ring-brand-lavender text-ink-secondary inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-bold outline-none hover:text-white focus-visible:ring-2"

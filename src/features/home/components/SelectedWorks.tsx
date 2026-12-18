@@ -40,6 +40,7 @@ function SelectedWorkCard({ work }: { work: Work }) {
   return (
     <GlassCard className="group/work h-full">
       <Link
+        prefetch={false}
         href={`/works/${work.pageName}#work-overview`}
         aria-label={`${work.name} 작업 상세 보기${
           work.disclosure === 'limited' ? ', 보안상 화면 비공개' : ''
@@ -103,6 +104,7 @@ export function SelectedWorks({ works }: SelectedWorksProps) {
         title="프로젝트"
         trailing={
           <Link
+            prefetch={false}
             href="/works"
             className="hover:border-brand-lavender/30 focus-visible:ring-brand-lavender text-ink-secondary flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold backdrop-blur-xl transition-colors outline-none hover:text-white focus-visible:ring-2"
           >

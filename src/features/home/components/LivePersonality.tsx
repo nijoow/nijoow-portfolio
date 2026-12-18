@@ -1,13 +1,16 @@
+'use client';
+
 import SubTitle from '@/components/SubTitle/SubTitle';
-import { PersonalInterests } from '@/features/home/components/PersonalInterests';
-import type { ReactNode } from 'react';
+import { PersonalInterests } from './PersonalInterests';
+import { useInView } from 'framer-motion';
+import dynamic from 'next/dynamic';
+import { useRef } from 'react';
 
-interface LivePersonalityProps {
-  music: ReactNode;
-  github: ReactNode;
-}
+const ActivityCards = dynamic(() => import('./ActivityCards'));
 
-export function LivePersonality({ music, github }: LivePersonalityProps) {
+export function LivePersonality() {
+  const ref = useRef<HTMLDivElement>(null);
+  const nearby = useInView(ref, { margin: '320px', once: true });
   return (
     <section className="w-full">
       <SubTitle
@@ -15,9 +18,11 @@ export function LivePersonality({ music, github }: LivePersonalityProps) {
         eyebrow="Life & Work"
         title="요즘의 기록과 좋아하는 것들"
       />
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-2">{music}</div>
-        <div className="flex min-w-0 flex-col gap-2">{github}</div>
+      <div
+        ref={ref}
+        className="activity-cards grid min-h-[49rem] grid-cols-1 items-stretch gap-4 lg:min-h-96 lg:grid-cols-2"
+      >
+        {nearby ? <ActivityCards /> : null}
       </div>
       <PersonalInterests />
     </section>

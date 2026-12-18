@@ -6,6 +6,7 @@ const config = [
   {
     ignores: [
       '.next/**',
+      '.work-notes/**',
       '.vercel/**',
       'out/**',
       'node_modules/**',

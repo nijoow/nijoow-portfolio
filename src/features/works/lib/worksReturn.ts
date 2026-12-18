@@ -5,6 +5,7 @@ type Saved = {
   search: string;
   y: number;
   offset?: number;
+  filtersOpen?: boolean;
   savedAt: number;
 };
 function read(): Saved | null {
@@ -47,6 +48,9 @@ export function rememberWorksReturn(slug: string) {
         slug,
         search: params.toString(),
         y: window.scrollY,
+        filtersOpen: document.querySelector<HTMLDetailsElement>(
+          '[data-work-filters]',
+        )?.open,
         offset: document
           .querySelector<HTMLElement>(`[data-work-card="${slug}"]`)
           ?.getBoundingClientRect().top,
@@ -88,6 +92,13 @@ export function restoreWorksReturn() {
 }
 
 function restorePosition(data: Saved, consume: () => void) {
+  const filters = document.querySelector<HTMLDetailsElement>(
+    '[data-work-filters]',
+  );
+  if (filters && data.filtersOpen === true) filters.open = true;
+  document
+    .querySelector<HTMLAnchorElement>(`[data-work-card="${data.slug}"] a`)
+    ?.focus({ preventScroll: true });
   let cancelled = false;
   const timers: ReturnType<typeof setTimeout>[] = [];
   let frame = 0;

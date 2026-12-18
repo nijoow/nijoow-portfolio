@@ -40,6 +40,23 @@ describe('filtered Works return', () => {
     scroll.mockRestore();
     frame.mockRestore();
   });
+  it('reopens filters and restores keyboard focus to the selected project', () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<details data-work-filters open></details><article data-work-card="atop-dms"><a href="/works/atop-dms">ATOP</a></article>';
+    document.body.appendChild(root);
+    const filters = root.querySelector('details');
+    if (!filters) throw new Error('Missing filter');
+    rememberWorksReturn('atop-dms');
+    filters.open = false;
+    history.replaceState(null, '', getWorksReturn('atop-dms'));
+    const cleanup = restoreWorksReturn();
+    expect(filters.open).toBe(true);
+    expect(document.activeElement).toBe(root.querySelector('a'));
+    cleanup?.();
+    root.remove();
+  });
+
   it('restores the clicked card relative to the viewport after layout changes', () => {
     vi.useFakeTimers();
     const card = document.createElement('article');
