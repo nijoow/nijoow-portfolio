@@ -113,11 +113,19 @@ function MusicCardSkeleton() {
 }
 
 export function RecentlyPlayedMusic() {
-  const { data, isPending, isError, isFetching, refetch, dataUpdatedAt } =
-    useNowPlaying();
-  const shouldReduceMotion = useReducedMotion();
   const animationRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(animationRef, { margin: '120px' });
+  const isInView = useInView(animationRef);
+  return (
+    <div ref={animationRef} className="h-full">
+      <MusicCard isInView={isInView} />
+    </div>
+  );
+}
+
+function MusicCard({ isInView }: { isInView: boolean }) {
+  const { data, isPending, isError, isFetching, refetch, dataUpdatedAt } =
+    useNowPlaying(isInView);
+  const shouldReduceMotion = useReducedMotion();
 
   if (isPending) return <MusicCardSkeleton />;
 
@@ -153,7 +161,7 @@ export function RecentlyPlayedMusic() {
     isPlaying && !isError && isInView && !shouldReduceMotion;
 
   return (
-    <div ref={animationRef} className="h-full">
+    <div className="h-full">
       <GlassCard className="h-full min-h-96">
         <div className="relative flex h-full flex-col overflow-hidden p-5">
           <div className="bg-brand-deep/25 absolute -top-16 -left-14 size-48 rounded-full blur-3xl" />

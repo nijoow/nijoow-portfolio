@@ -21,12 +21,12 @@ function mulberry32(seed: number) {
 }
 
 function resolveVertexIndex(
-  indices: Uint32Array | null,
+  indices: Uint16Array,
   triangleIndex: number,
   corner: number,
 ) {
   const offset = triangleIndex * 3 + corner;
-  return indices?.[offset] ?? offset;
+  return indices[offset] ?? offset;
 }
 
 function readTransformedVertex(
@@ -57,11 +57,8 @@ function triangleArea(a: Float64Array, b: Float64Array, c: Float64Array) {
   return Math.hypot(crossX, crossY, crossZ) * 0.5;
 }
 
-function buildCumulativeAreas(
-  source: Float32Array,
-  indices: Uint32Array | null,
-) {
-  const triangleCount = Math.floor((indices?.length ?? source.length / 3) / 3);
+function buildCumulativeAreas(source: Float32Array, indices: Uint16Array) {
+  const triangleCount = Math.floor(indices.length / 3);
   const cumulativeAreas = new Float64Array(triangleCount);
   const a = new Float64Array(3);
   const b = new Float64Array(3);
@@ -106,7 +103,7 @@ function findTriangle(cumulativeAreas: Float64Array, targetArea: number) {
 
 function sampleSurface(
   source: Float32Array,
-  indices: Uint32Array | null,
+  indices: Uint16Array,
   count: number,
   random: () => number,
 ) {
@@ -253,8 +250,17 @@ function generateParticleGeometry({
   };
 }
 
-self.onmessage = (event: MessageEvent<ParticleGeometryRequest>) => {
-  const result = generateParticleGeometry(event.data);
+// scripts/pack-logo.mjs writes a float count, vertex data and triangle indices.
+async function loadGeometry(count: number) {
+  const response = await fetch('/3D/nijoow-b63351d64856.bin');
+  if (!response.ok) throw new Error('Logo unavailable');
+  const buffer = await response.arrayBuffer();
+  const length = new DataView(buffer).getUint32(0, true);
+  const positions = new Float32Array(buffer, 4, length);
+  const indices = new Uint16Array(buffer, 4 + positions.byteLength);
+  if (!length || length % 3 || !indices.length || indices.length % 3)
+    throw new Error('Invalid logo geometry');
+  const result = generateParticleGeometry({ positions, indices, count });
   self.postMessage(result, {
     transfer: [
       result.positions.buffer,
@@ -265,6 +271,10 @@ self.onmessage = (event: MessageEvent<ParticleGeometryRequest>) => {
       result.glintRandoms.buffer,
     ],
   });
+}
+
+self.onmessage = (event: MessageEvent<number>) => {
+  void loadGeometry(event.data).catch(() => self.postMessage(null));
 };
 
 export {};

@@ -44,35 +44,12 @@
   --glass-tile-opacity: 10%;
   --glass-panel-blur: 12px;
   --glass-tile-blur: 8px;
-  --font-heading: var(--font-binggrae), 'NanumSquareRound', sans-serif;
-  --font-body: 'NanumSquareRound', var(--font-binggrae), sans-serif;
+  --font-body: var(--font-round), system-ui, sans-serif;
+  --font-heading: var(--font-body);
 }
 
-@font-face {
-  font-family: 'NanumSquareRound';
-  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/NanumSquareRound.woff')
-    format('woff');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NanumSquareRound';
-  src: url('https://cdn.jsdelivr.net/gh/innks/NanumSquareRound@master/NanumSquareRoundB.woff2')
-    format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'NanumSquareRound';
-  src: url('https://cdn.jsdelivr.net/gh/innks/NanumSquareRound@master/NanumSquareRoundEB.woff2')
-    format('woff2');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
+html[data-heading-font] {
+  --font-heading: 'Binggrae', var(--font-body);
 }
 
 html {
@@ -1341,9 +1318,7 @@ textarea::placeholder {
 .formula-display {
   width: 100%;
   padding: 15px 14px;
-  font:
-    16px/32px var(--font-binggrae),
-    sans-serif;
+  font: 16px/32px var(--font-body);
   letter-spacing: 0;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -1903,4 +1878,37 @@ textarea::placeholder {
 }
 .ambient-background[data-background='sparser'] .cosmic-sparse-detail {
   display: none;
+}
+
+html:has(.signature-dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.signature-dialog[open],
+.signature-dialog[open] * {
+  cursor: auto !important;
+}
+.signature-dialog[open] button {
+  cursor: pointer !important;
+}
+@media (max-width: 359px) {
+  [data-intro-state] button[aria-label='파티클 흩기'] {
+    position: absolute;
+    right: 0;
+    bottom: 3.25rem;
+  }
+}
+
+@media (scripting: none) {
+  .activity-cards {
+    display: none;
+  }
+}
+
+@supports (content-visibility: auto) {
+  .study-diagram {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 24rem;
+  }
 }

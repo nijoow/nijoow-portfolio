@@ -165,6 +165,7 @@ export function WorkCarousel({
 }: WorkCarouselProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [swiper, setSwiper] = useState<SwiperType | null>(null);
+  const [exploring, setExploring] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const imageButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const didDragRef = useRef(false);
@@ -225,7 +226,11 @@ export function WorkCarousel({
     >
       <Swiper
         onSwiper={setSwiper}
-        onSlideChange={(instance) => setActiveIndex(instance.realIndex)}
+        onSlideChange={(instance) => {
+          setActiveIndex(instance.realIndex);
+          if (instance.realIndex !== 0) setExploring(true);
+        }}
+        onSliderFirstMove={() => setExploring(true)}
         onTouchStart={() => {
           didDragRef.current = false;
         }}
@@ -263,16 +268,22 @@ export function WorkCarousel({
           >
             {({ isActive }) => (
               <>
-                <Image
-                  src={`/images/works/${src}`}
-                  alt={alt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 768px"
-                  className="object-contain"
-                  draggable={false}
-                  loading={eager && index === 0 ? 'eager' : 'lazy'}
-                  fetchPriority={eager && index === 0 ? 'high' : 'auto'}
-                />
+                {(index === activeIndex ||
+                  (exploring &&
+                    (Math.abs(index - activeIndex) === 1 ||
+                      Math.abs(index - activeIndex) ===
+                        images.length - 1))) && (
+                  <Image
+                    src={`/images/works/${src}`}
+                    alt={alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    className="object-contain"
+                    draggable={false}
+                    loading={eager && index === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={eager && index === 0 ? 'high' : 'auto'}
+                  />
+                )}
                 <button
                   ref={(node) => {
                     imageButtonRefs.current[index] = node;

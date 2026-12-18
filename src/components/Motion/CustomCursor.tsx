@@ -1,5 +1,6 @@
 'use client';
 
+import { useAppearance } from '@/context/AppearanceProvider';
 import { FINE_POINTER_MEDIA_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   m,
@@ -112,7 +113,8 @@ function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
   const hasFinePointer = useMediaQuery(FINE_POINTER_MEDIA_QUERY);
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const isEnabled = hasFinePointer && !prefersReducedMotion;
+  const { motion } = useAppearance();
+  const isEnabled = hasFinePointer && !prefersReducedMotion && motion;
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -146,7 +148,9 @@ function CustomCursor() {
 
       const target = event.target;
       const usesNativeCursor = Boolean(
-        target.closest('input, textarea, select, [contenteditable="true"]'),
+        target.closest(
+          'input, textarea, select, dialog, [contenteditable="true"]',
+        ),
       );
       const isInteractive = Boolean(target.closest('a, button, canvas'));
       setIsNativeCursorTarget(usesNativeCursor);
@@ -158,17 +162,19 @@ function CustomCursor() {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('mouseover', handleMouseOver, { passive: true });
     window.addEventListener('blur', hideCursor);
+    window.addEventListener('keydown', hideCursor);
     document.documentElement.addEventListener('mouseleave', hideCursor);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseover', handleMouseOver);
       window.removeEventListener('blur', hideCursor);
+      window.removeEventListener('keydown', hideCursor);
       document.documentElement.removeEventListener('mouseleave', hideCursor);
     };
   }, [isEnabled, mouseX, mouseY]);
 
-  if (!isEnabled) return null;
+  if (!isEnabled || !isVisible || isNativeCursorTarget) return null;
 
   return (
     <>

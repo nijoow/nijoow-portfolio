@@ -17,6 +17,7 @@ const PrimaryWorkLink = ({ work }: { work: Work | undefined }) => {
 
   return (
     <Link
+      prefetch={false}
       href={work.liveUrl}
       target="_blank"
       rel="noopener noreferrer"
@@ -51,6 +52,7 @@ const WorkTopBar = ({ title, slug }: { title: string; slug: string }) => {
     <div className="flex flex-wrap items-center justify-between gap-2 px-1">
       <Eyebrow className="flex items-center gap-1.5">
         <Link
+          prefetch={false}
           href="/works"
           className="focus-visible:ring-brand-lavender text-ink-secondary rounded-sm transition-colors outline-none hover:text-white focus-visible:ring-2"
         >
@@ -67,6 +69,7 @@ const WorkTopBar = ({ title, slug }: { title: string; slug: string }) => {
         >
           {prevWork ? (
             <Link
+              prefetch={false}
               href={`/works/${prevWork.pageName}#work-overview`}
               title={`이전 작업: ${prevWork.name}`}
               className="focus-visible:ring-brand-lavender text-ink-secondary inline-flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium transition-colors outline-none hover:border-white/25 hover:bg-white/[0.08] hover:text-white focus-visible:ring-2"
@@ -77,6 +80,7 @@ const WorkTopBar = ({ title, slug }: { title: string; slug: string }) => {
           ) : null}
           {nextWork ? (
             <Link
+              prefetch={false}
               href={`/works/${nextWork.pageName}#work-overview`}
               title={`다음 작업: ${nextWork.name}`}
               className="focus-visible:ring-brand-lavender text-ink-secondary inline-flex min-h-8 items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium transition-colors outline-none hover:border-white/25 hover:bg-white/[0.08] hover:text-white focus-visible:ring-2"

@@ -63,6 +63,7 @@ export function ResumeNavigation() {
     <nav aria-label="이력서 목차" className={styles.navigation}>
       {SECTIONS.map(({ id, label }) => (
         <Link
+          prefetch={false}
           key={id}
           href={`#${id}`}
           aria-current={active === id ? 'location' : undefined}
@@ -107,6 +108,7 @@ export function ResumeProjectLink({
   };
   return (
     <Link
+      prefetch={false}
       href={href}
       onClick={rememberPosition}
       className={styles.projectLink}

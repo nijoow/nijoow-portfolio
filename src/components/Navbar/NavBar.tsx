@@ -55,6 +55,7 @@ export default function NavBar() {
       <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between rounded-full border border-white/10 bg-black/50 px-5 shadow-lg backdrop-blur-xl">
         <Magnetic strength={0.2}>
           <Link
+            prefetch={false}
             href="/"
             onClick={() => setOpenPathname(null)}
             className="focus-visible:ring-brand-lavender text-brand-lavender group flex min-h-11 items-center rounded-lg outline-none focus-visible:ring-2"

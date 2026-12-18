@@ -12,13 +12,6 @@
   word-break: keep-all;
   overflow-wrap: break-word;
 }
-.signature > section {
-  height: clamp(240px, 38vw, 350px);
-  margin-bottom: 0;
-}
-.signature button[aria-label='인트로 다시 보기'] {
-  display: none;
-}
 .introduction {
   padding: 48px 28px 40px;
   background: color-mix(in srgb, var(--color-surface-ink) 80%, transparent);

@@ -1,10 +1,11 @@
 import Section from '@/components/Section/Section';
 import { WorksGallery } from '@/features/works/components/WorksGallery';
-import { WorksGallerySkeleton } from '@/features/works/components/WorksGallerySkeleton';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
-import { Suspense } from 'react';
+import { connection } from 'next/server';
 
-export default function ClassicWorks() {
+export default async function ClassicWorks() {
+  // nuqs must see the incoming filters on the very first server render.
+  await connection();
   return (
     <Section>
       <div className="mb-2 flex w-full flex-col gap-1.5">
@@ -15,9 +16,7 @@ export default function ClassicWorks() {
         <div className="from-brand-muted/45 mt-3 h-px w-full bg-linear-to-r to-transparent" />
       </div>
       <NuqsAdapter>
-        <Suspense fallback={<WorksGallerySkeleton />}>
-          <WorksGallery />
-        </Suspense>
+        <WorksGallery />
       </NuqsAdapter>
     </Section>
   );

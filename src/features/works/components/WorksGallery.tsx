@@ -13,13 +13,12 @@ import {
 } from '@/features/works/lib/workFilters';
 import { FEATURED_WORK_PAGE_NAMES } from '@/features/works/data/featuredWorks';
 import { cn } from '@/lib/utils';
-import { AnimatePresence, m, type Transition } from 'framer-motion';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { GithubIcon } from '@/components/Icons/GithubIcon';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useQueryStates } from 'nuqs';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { rememberWorksReturn, restoreWorksReturn } from '../lib/worksReturn';
 
 const newestFirstWorks = [...publicWorks].reverse().sort((a, b) => {
@@ -27,12 +26,11 @@ const newestFirstWorks = [...publicWorks].reverse().sort((a, b) => {
   const bIndex = FEATURED_WORK_PAGE_NAMES.indexOf(b.pageName);
   return (aIndex < 0 ? Infinity : aIndex) - (bIndex < 0 ? Infinity : bIndex);
 });
-const CARD_INITIAL = { opacity: 0, y: 12, scale: 0.98 };
-const CARD_ANIMATE = { opacity: 1, y: 0, scale: 1 };
-const CARD_EXIT = { opacity: 0, scale: 0.96 };
-const CARD_TRANSITION: Transition = { duration: 0.3, ease: 'easeOut' };
-
-function WorkCard({ work, eager }: { work: Work; eager: boolean }) {
+interface WorkCardProps {
+  work: Work;
+  eager: boolean;
+}
+function WorkPreview({ work, eager }: WorkCardProps) {
   let previewContent = null;
 
   if (work.disclosure === 'limited') {
@@ -44,24 +42,22 @@ function WorkCard({ work, eager }: { work: Work; eager: boolean }) {
         alt={`${work.name} 작업 미리보기`}
         fill
         loading={eager ? 'eager' : 'lazy'}
-        sizes="(max-width: 640px) 100vw, 448px"
+        fetchPriority={eager ? 'high' : 'auto'}
+        sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 896px) calc(50vw - 24px), 424px"
         className="object-contain transition-transform duration-500 group-hover/work:scale-105"
       />
     );
   }
 
+  return previewContent;
+}
+
+function WorkCard({ work, eager }: WorkCardProps) {
   return (
-    <m.article
-      data-work-card={work.pageName}
-      layout
-      initial={CARD_INITIAL}
-      animate={CARD_ANIMATE}
-      exit={CARD_EXIT}
-      transition={CARD_TRANSITION}
-      className="min-w-0"
-    >
+    <article data-work-card={work.pageName} className="min-w-0">
       <GlassCard className="group/work h-full">
         <Link
+          prefetch={false}
           href={`/works/${work.pageName}#work-overview`}
           onNavigate={() => rememberWorksReturn(work.pageName)}
           aria-label={`${work.name} 작업 상세 보기${
@@ -70,7 +66,7 @@ function WorkCard({ work, eager }: { work: Work; eager: boolean }) {
           className="focus-visible:ring-brand-lavender flex h-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-inset"
         >
           <div className="from-atmosphere-navy/20 relative aspect-video w-full overflow-hidden border-b border-white/10 bg-linear-to-br via-black/20 to-white/5">
-            {previewContent}
+            <WorkPreview work={work} eager={eager} />
             <span className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
               <ProjectTypeChip
                 projectType={work.projectType}
@@ -144,7 +140,7 @@ function WorkCard({ work, eager }: { work: Work; eager: boolean }) {
           </div>
         ) : null}
       </GlassCard>
-    </m.article>
+    </article>
   );
 }
 
@@ -156,8 +152,7 @@ export function WorksGallery() {
   const selectedTag = filters.tag;
   const filteredWorks = filterWorks(newestFirstWorks, filters);
   const clearFilters = () => setFilters({ tag: null, type: 'all' });
-  useEffect(() => restoreWorksReturn(), []);
-  const firstImageIndex = filteredWorks.findIndex((work) => work.imgSrc);
+  useLayoutEffect(() => restoreWorksReturn(), []);
 
   function getFilterClass(isActive: boolean): string {
     return cn(
@@ -188,7 +183,7 @@ export function WorksGallery() {
           ))}
         </div>
       </div>
-      <details className="group sm:hidden">
+      <details data-work-filters className="group sm:hidden">
         <summary className="text-ink-secondary focus-visible:ring-brand-lavender min-h-11 cursor-pointer py-3 text-sm font-bold focus-visible:ring-2">
           기술·분야 필터 {selectedTag ? `· ${selectedTag} 적용 중` : ''}{' '}
           <span className="group-open:hidden">펼치기</span>
@@ -216,17 +211,11 @@ export function WorksGallery() {
         {filteredWorks.length}개 프로젝트 / 전체 {publicWorks.length}개
       </p>
       {filteredWorks.length > 0 ? (
-        <m.div layout className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <AnimatePresence initial={false} mode="popLayout">
-            {filteredWorks.map((work, index) => (
-              <WorkCard
-                key={work.pageName}
-                work={work}
-                eager={index === firstImageIndex}
-              />
-            ))}
-          </AnimatePresence>
-        </m.div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {filteredWorks.map((work, index) => (
+            <WorkCard key={work.pageName} work={work} eager={index < 4} />
+          ))}
+        </div>
       ) : (
         <div
           role="status"

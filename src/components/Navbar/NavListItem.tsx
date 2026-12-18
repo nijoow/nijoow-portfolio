@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useState } from 'react';
 
 interface NavListItemProps {
   text: string;
@@ -16,8 +17,12 @@ export function NavListItem({
   onClick,
   variant = 'desktop',
 }: NavListItemProps) {
+  const [intent, setIntent] = useState(false);
   return (
     <Link
+      prefetch={intent && !isActive ? null : false}
+      onMouseEnter={() => setIntent(true)}
+      onFocus={() => setIntent(true)}
       href={url}
       onClick={onClick}
       aria-current={isActive ? 'page' : undefined}

@@ -14,12 +14,12 @@ const fetchMusicActivity = (): Promise<MusicActivity> =>
 
 const SPOTIFY_ACTIVITY_QUERY_KEY = ['spotify', 'activity'] as const;
 
-export function useNowPlaying() {
+export function useNowPlaying(visible: boolean) {
   return useQuery({
     queryKey: SPOTIFY_ACTIVITY_QUERY_KEY,
     queryFn: fetchMusicActivity,
     staleTime: 30 * 1000,
-    refetchInterval: 30 * 1000,
+    refetchInterval: visible ? 30 * 1000 : false,
     refetchOnWindowFocus: false,
     retry: 1,
   });

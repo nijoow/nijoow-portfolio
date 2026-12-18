@@ -2,13 +2,10 @@ import Reveal from '@/components/Motion/Reveal';
 import TransitionPageWrapper from '@/components/PageTransition/TransitionPageWrapper';
 import Section from '@/components/Section/Section';
 import { GlassPopoverGroup } from '@/components/ui/GlassPopover';
-import { QueryProvider } from '@/context/QueryProvider';
 import { ContactCta } from '@/features/home/components/ContactCta';
 import { SelectedWorks } from '@/features/home/components/SelectedWorks';
-import { GithubActivity } from '@/features/home/components/GithubActivity';
 import { LivePersonality } from '@/features/home/components/LivePersonality';
 import { PositioningStatement } from '@/features/home/components/PositioningStatement';
-import { RecentlyPlayedMusic } from '@/features/home/components/RecentlyPlayedMusic';
 import { TechStackFocus } from '@/features/home/components/TechStackFocus';
 import { SELECTED_WORK_PAGE_NAMES } from '@/features/home/data/homeContent';
 import { getWorks } from '@/features/works/data/worksData';
@@ -35,12 +32,7 @@ export default function ClassicHome() {
           </Section>
           <Section>
             <Reveal>
-              <QueryProvider>
-                <LivePersonality
-                  music={<RecentlyPlayedMusic />}
-                  github={<GithubActivity />}
-                />
-              </QueryProvider>
+              <LivePersonality />
             </Reveal>
           </Section>
           <Section>
